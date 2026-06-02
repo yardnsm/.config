@@ -1,5 +1,8 @@
+
 #font-family = "Iosevka"
 font-family = "Pragmasevka"
+#font-family = "M PLUS 1 Code"
+font-style = "Regular"
 
 font-size = 16
 font-thicken = true
@@ -25,6 +28,8 @@ macos-option-as-alt = true
 
 keybind = alt+left=unbind
 keybind = alt+right=unbind
+
+mouse-scroll-multiplier = precision:1,discrete:0.25
 
 # background-opacity = 0.95
 # background-blur = true
