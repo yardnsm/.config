@@ -3,6 +3,7 @@ local augroup = vim.api.nvim_create_augroup("Telescope", { clear = true })
 return {
   {
     "nvim-telescope/telescope.nvim",
+    enabled = false,
 
     dependencies = {
       { "nvim-lua/plenary.nvim" },
