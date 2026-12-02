@@ -24,6 +24,8 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
 
+export PI_CODING_AGENT_DIR="$XDG_CONFIG_HOME/.pi/agent"
+
 export XDG_RUNTIME_DIR="/tmp/run"
 
 [[ -d "$XDG_RUNTIME_DIR" ]] \
@@ -83,6 +85,9 @@ export PATH="$PATH:/Users/yardnsm/.dotnet/tools"
 # This is faster than `npm config get prefix`
 export PATH="$PATH:/Users/yardnsm/.local/share/npm/bin"
 
+# Rancher Desktop
+export PATH="/Users/yardnsm/.rd/bin:$PATH"
+
 # ---[ Common locations ]---------------------------------------------------------------------------
 
 export KNOWLEDGE_HOME=$HOME/knowledge
@@ -110,8 +115,9 @@ export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git
 export FZF_DEFAULT_OPTS="--bind=ctrl-d:page-down,ctrl-u:page-up,ctrl-y:yank"
 
 # JAVA home
-if [[ -f "/usr/libexec/java_home" ]]; then
-  export JAVA_HOME=$(/usr/libexec/java_home)
+if [[ -x "/usr/libexec/java_home" ]]; then
+  _java_home=$(/usr/libexec/java_home 2>/dev/null) && export JAVA_HOME="$_java_home"
+  unset _java_home
 fi
 
 # Tmux Spotify starrer (see ../tmux/playground/spotify_starrer.tmux)
@@ -119,6 +125,10 @@ export TMUX_SPOTIFY_API_KEY="{{ TMUX_SPOTIFY_API_KEY }}"
 
 # nx.dev
 export NX_TUI=false
+
+# Force truecolor for Node/Ink-based TUIs (e.g. Claude Code), which would
+# otherwise downgrade to 256 colors when $TERM=tmux-256color.
+export FORCE_COLOR=3
 
 # ---[ Version managers ]---------------------------------------------------------------------------
 

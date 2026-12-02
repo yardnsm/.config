@@ -1,5 +1,10 @@
 # vim: set foldmethod=marker foldlevel=0:
 
+if [ -n "${ZSH_DEBUGRC+1}" ]; then
+    zmodload zsh/zprof
+fi
+
+
 # ---[ Prompt setup ]-------------------------------------------------------------------------------
 
 # Enable Powerlevel10k instant prompt.
@@ -63,8 +68,16 @@ autoload -U colors && colors
 autoload -U promptinit && promptinit
 
 # Initialize completion
-autoload -U compinit \
-  && compinit -d "$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+export ZCOMPDUMP="$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION"
+# Ensure the cache dir exists, else compinit can't persist its dump and
+# rebuilds the whole completion system (compaudit + ~1k compdefs) every startup.
+[[ -d "$ZCOMPDUMP:h" ]] || mkdir -p "$ZCOMPDUMP:h"
+autoload -Uz compinit
+if [[ -n "$ZCOMPDUMP"(#qN.mh+24) ]]; then
+  compinit -d "$ZCOMPDUMP"
+else
+  compinit -C -d "$ZCOMPDUMP"
+fi
 
 autoload -U edit-command-line
 
@@ -110,7 +123,7 @@ _tmux_update_window_name() {
 }
 
 add-zsh-hook chpwd _tmux_update_window_name \
-  && _tmux_update_window_name
+  && _tmux_update_window_name &!
 
 # }}}
 # base16-shell {{{
@@ -141,8 +154,19 @@ eval "$(zoxide init zsh)"
 
 # pyenv {{{
 
+# Lazy load pyenv (eager `pyenv init -` costs ~70ms at every startup).
+# Put the shims on PATH eagerly (cheap, no fork) so `python` still resolves to
+# the pyenv version in a fresh shell; defer the slow init until pyenv is used.
 if command -v "pyenv" &> /dev/null; then
-  eval "$(command pyenv init -)"
+  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.local/share/pyenv}"
+  [[ -d "$PYENV_ROOT/shims" ]] && path=("$PYENV_ROOT/shims" $path)
+
+  function pyenv() {
+    unset -f pyenv
+
+    eval "$(command pyenv init -)"
+    pyenv "$@"
+  }
 fi
 
 # }}}
@@ -204,3 +228,17 @@ source $ZDOTDIR/functions.zsh
 source $ZDOTDIR/syntax.zsh
 
 [[ -e $ZDOTDIR/local.zsh ]] && source $ZDOTDIR/local.zsh
+
+if [ -n "${ZSH_DEBUGRC+1}" ]; then
+    zprof
+fi
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
+# pnpm
+export PNPM_HOME="/Users/yardnsm/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end
