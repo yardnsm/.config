@@ -17,14 +17,7 @@ return {
   -- Lua libraries, used by some plugins
   { "nvim-lua/plenary.nvim", lazy = true },
 
-  {
-    "norcalli/nvim-colorizer.lua",
-    init = function()
-      -- This is already setted in init.lua, but since this file is being sourced *before* init.lua,
-      -- it is required in order to not throw errors.
-      vim.o.termguicolors = true
-    end,
-  },
+  { "norcalli/nvim-colorizer.lua" },
 
   -- Highlights matching tags
   {
