@@ -1,0 +1,278 @@
+#!/usr/bin/env bash
+
+# macOS preferences. Apply with `just macos`; some of them need a logout to take effect.
+#
+# Based on alrra's .osx file, with a few custom settings:
+# https://github.com/alrra/dotfiles/raw/master/os/os_x/preferences/set_ui_and_ux_preferences.sh
+# --------------------------------------------------------------------------------------------------
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "This script only supports macOS" >&2
+  exit 1
+fi
+
+# Close System Settings, so it won't override the changes below
+osascript -e 'tell application "System Settings" to quit' &> /dev/null
+
+# General UI/UX {{{
+
+# Avoid creating '.DS_Store' files on network volumes
+defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+
+# Show battery percentage from the menu bar
+defaults write com.apple.menuextra.battery ShowPercent -string 'YES'
+
+# Make crash reports appear as notifications
+defaults write com.apple.CrashReporter UseUNC 1
+
+# Disable 'Are you sure you want to open this application?' dialog
+defaults write com.apple.LaunchServices LSQuarantine -bool false
+
+# Automatically quit the printer app once the print jobs are completed
+defaults write com.apple.print.PrintingPrefs 'Quit When Finished' -bool true
+
+# Enable shadow in screenshots
+defaults write com.apple.screencapture disable-shadow -bool false
+
+# Save screenshots as PNGs
+defaults write com.apple.screencapture type -string 'png'
+
+# Save screenshots to the Desktop
+defaults write com.apple.screencapture location -string "$HOME/Desktop"
+
+# Enable subpixel font rendering on non-Apple LCDs
+defaults write NSGlobalDomain AppleFontSmoothing -int 2
+
+# Always show scrollbars
+# defaults write NSGlobalDomain AppleShowScrollBars -string 'Always'
+
+# Enable dark mode
+defaults write NSGlobalDomain AppleInterfaceStyle -string 'Dark'
+
+# Show day of week in the menu bar clock
+defaults write com.apple.menuextra.clock ShowDayOfWeek -bool true
+
+# Disable 'click wallpaper to reveal desktop'
+defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+
+# Expand save panel by default
+defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
+
+# Expand print panel by default
+defaults write NSGlobalDomain PMPrintingExpandedStateForPrint -bool true
+
+# }}}
+# Trackpad and keyboard {{{
+
+# Enable full keyboard access for all controls
+defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+
+# Disable press-and-hold in favor of key repeat
+defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+
+# Set delay until repeat
+defaults write NSGlobalDomain InitialKeyRepeat -int 15
+
+# Set the key repeat rate to fast
+defaults write NSGlobalDomain KeyRepeat -float 1
+
+# Disable smart quotes
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+
+# Disable smart dashes
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+
+# Disable the FU%@!!ING 'Swipe between pages' thing
+defaults write NSGlobalDomain AppleEnableSwipeNavigateWithScrolls -bool false
+
+# Disable the FU%@!!ING 'Swipe between pages' thing (for 3 fingers this time)
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -bool false
+
+# Use scroll gesture with the Ctrl (^) modifier key to zoom
+defaults write com.apple.universalaccess closeViewScrollWheelToggle -bool true
+defaults write com.apple.universalaccess HIDScrollZoomModifierMask -int 262144
+defaults write com.apple.AppleMultitouchTrackpad HIDScrollZoomModifierMask -int 262144
+defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad HIDScrollZoomModifierMask -int 262144
+
+# }}}
+# Language and Region {{{
+
+# Set language
+defaults write NSGlobalDomain AppleLanguages -array 'en'
+
+# Set measurement units
+defaults write NSGlobalDomain AppleMeasurementUnits -string 'Centimeters'
+
+# Disable auto-correct
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+
+# Change date format to YYYY-MM-DD
+defaults write NSGlobalDomain AppleICUDateFormatStrings -dict-add "1" "y-MM-dd"
+
+# }}}
+# Finder {{{
+
+# Do not show recent tags
+defaults write com.apple.finder ShowRecentTags -bool false
+
+# Show all filename extensions
+defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+
+# Use list view in all Finder windows by default
+defaults write com.apple.finder FXPreferredViewStyle -string 'Nlsv'
+
+# Set 'Desktop' as the default location for new Finder windows
+defaults write com.apple.finder NewWindowTarget -string 'PfDe'
+defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/Desktop/"
+
+# Search the current directory by default
+defaults write com.apple.finder FXDefaultSearchScope -string 'SCcf'
+
+# Show path bar
+defaults write com.apple.finder ShowPathbar -bool true
+
+# Show status bar
+defaults write com.apple.finder ShowStatusBar -bool true
+
+# Allow text selection in Quick Look
+defaults write com.apple.finder QLEnableTextSelection -bool true
+
+# }}}
+# Dock and Dashboard {{{
+
+# Disable Dashboard
+defaults write com.apple.dashboard mcx-disabled -bool true
+
+# Do not Group windows by application in Mission Control
+defaults write com.apple.dock expose-group-by-app -bool false
+
+# Show indicator lights for open applications
+defaults write com.apple.dock show-process-indicators -bool true
+
+# Set Dock icon size
+defaults write com.apple.dock tilesize -int 55
+
+# Do not show Dashboard as space
+defaults write com.apple.dock dashboard-in-overlay -bool true
+
+# Do not show recent applications in Dock
+defaults write com.apple.dock show-recents -bool false
+
+# Speed-up the animation when hiding/showing the Dock
+defaults write com.apple.dock autohide-time-modifier -float 0.5
+
+# Automatically hide and show the Dock
+defaults write com.apple.dock autohide -bool true
+
+# Set 'Group windows by applications' as it works nice with Aerospace
+defaults write com.apple.dock expose-group-apps -bool true
+
+# }}}
+# Safari {{{
+
+# Disable opening 'safe' files automatically
+defaults write com.apple.Safari AutoOpenSafeDownloads -bool false
+
+# Enable the 'Develop' menu and the 'Web Inspector'
+defaults write com.apple.Safari com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled -bool true
+defaults write com.apple.Safari IncludeDevelopMenu -bool true
+defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
+
+# Set home page to 'about:blank'
+defaults write com.apple.Safari HomePage -string 'about:blank'
+
+# Enable 'Debug' menu
+defaults write com.apple.Safari IncludeInternalDebugMenu -bool true
+
+# Hide bookmarks bar by default
+defaults write com.apple.Safari ShowFavoritesBar -bool false
+
+# Show the full URL in the address bar
+defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
+
+# Don’t send search queries to Apple
+defaults write com.apple.Safari SuppressSearchSuggestions -bool true
+defaults write com.apple.Safari UniversalSearchEnabled -bool false
+
+# Add a context menu item for showing the 'Web Inspector' in web views
+defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
+
+# }}}
+# TextEdit {{{
+
+# Open and save files as UTF-8 encoded in TextEdit
+defaults write com.apple.TextEdit PlainTextEncoding -int 4
+defaults write com.apple.TextEdit PlainTextEncodingForWrite -int 4
+
+# Use plain text mode for new documents in TextEdit
+defaults write com.apple.TextEdit RichText -int 0
+
+# }}}
+# Apple Photos {{{
+
+# Prevent Photos from opening automatically when devices are plugged in
+defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
+
+# }}}
+# Time Machine {{{
+
+# Prevent Time Machine from prompting to use new hard drives as backup volume
+defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
+
+# }}}
+
+# ---[ User Applications ]--------------------------------------------------------------------------
+
+# Transmission {{{
+
+# Delete the original torrent files
+defaults write org.m0k.transmission DeleteOriginalTorrent -bool true
+
+# Use ~/Downloads/torrents to store complete downloads
+defaults write org.m0k.transmission DownloadChoice -string 'Constant'
+defaults write org.m0k.transmission DownloadFolder -string "$HOME/Downloads/torrents"
+
+# Use ~/torrents/queued to store incomplete downloads
+# defaults write org.m0k.transmission UseIncompleteDownloadFolder -bool true
+# defaults write org.m0k.transmission IncompleteDownloadFolder -string "$HOME/torrents/queued"
+
+# Hide the donate message
+defaults write org.m0k.transmission WarningDonate -bool false
+
+# Hide the legal disclaimer
+defaults write org.m0k.transmission WarningLegal -bool false
+
+# }}}
+# Google Chrome {{{
+
+# Disable backswipe
+defaults write com.google.Chrome AppleEnableSwipeNavigateWithScrolls -bool false
+
+# Expand print dialog by default
+defaults write com.google.Chrome PMPrintingExpandedStateForPrint2 -bool true
+
+# Use system-native print preview dialog
+defaults write com.google.Chrome DisablePrintPreview -bool true
+
+# }}}
+# iTerm2 {{{
+
+# Do not display the annoying prompt when quitting iTerm
+defaults write com.googlecode.iterm2 PromptOnQuit -bool false
+
+# Set custom preferences folder
+defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$HOME/.config/iterm"
+
+# Use custom preferences
+defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+
+# }}}
+
+# Restart the affected apps so the changes take effect
+for app in Dock Finder SystemUIServer; do
+  killall "$app" &> /dev/null
+done
+
+echo "Done. Some of these changes require a logout/restart to take effect."
+
+# vim: set foldmethod=marker foldlevel=0:

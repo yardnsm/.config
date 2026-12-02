@@ -1,8 +1,7 @@
 # vim: set foldmethod=marker foldlevel=0:
 
-# Besides `export`s and `test`s, there should be nothing else. This file is also sourced in .setup's
-# scripts, as scripts may relay on the environments variables decalred here. This file should be
-# **bash compliant**.
+# Besides `export`s and `test`s, there should be nothing else. This file should be **bash
+# compliant**.
 
 # ---[ Base ]---------------------------------------------------------------------------------------
 
@@ -37,14 +36,11 @@ export PHPBREW_HOME="$XDG_CONFIG_HOME/phpbrew"
 export DOCKER_CONFIG="$XDG_CONFIG_HOME/docker"
 
 export GEM_HOME="$XDG_DATA_HOME/gem"
-export FNM_DIR="$XDG_DATA_HOME/fnm"
 export HISTFILE="$XDG_DATA_HOME/zsh/history"
 export NODE_REPL_HISTORY="$XDG_DATA_HOME/node_repl_history"
 # export TERMINFO="$XDG_DATA_HOME/terminfo"
 export TERMINFO_DIRS="$XDG_DATA_HOME/terminfo:/usr/share/terminfo"
 export PHPBREW_ROOT="$XDG_DATA_HOME/phpbrew"
-export RBENV_ROOT="$XDG_DATA_HOME/rbenv"
-export PYENV_ROOT="$XDG_DATA_HOME/pyenv"
 export MACHINE_STORAGE_PATH="$XDG_DATA_HOME/docker-machine"
 export _Z_DATA="$XDG_DATA_HOME/z/.z"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
@@ -130,10 +126,4 @@ export NX_TUI=false
 # otherwise downgrade to 256 colors when $TERM=tmux-256color.
 export FORCE_COLOR=3
 
-# ---[ Version managers ]---------------------------------------------------------------------------
-
-# pyenv default version
-export PYENV_VERSION="3.12.4"
-
-# rbenv version
-export RBENV_VERSION="2.2.4"
+# Version managers: see ../mise/config.toml

@@ -3,39 +3,39 @@
 These are my dotfiles. A collection of zsh, git, vim and macOS configurations. I built this
 repository completely from scratch, with the main focus of organization in mind.
 
-This repository used to have **a lot** of installation and setup-related scripts, but I realized
-this method of organization was probably a bit overkill and not so portable between machines. So,
-currently, this repository contains my entire `~/.config` directory (well, not exactly the *entire*
-directory, but most of it).
+This repository contains most of my `~/.config` directory, and (once again) the scripts to set up a
+new machine with it.
 
 ## Installation
 
-The setup scripts moved to a new repository, located at
-[yardnsm/.setup](https://github.com/yardnsm/.setup).
+On a fresh macOS machine:
+
+```bash
+# Clone this repository (this prompts to install the Xcode Command Line Tools, if needed)
+git clone https://github.com/yardnsm/.config ~/.config
+
+# Run the setup script
+~/.config/.setup.sh
+```
+
+After that, use [`just`](./justfile) for day-to-day tasks:
+
+```bash
+$ just brew           # Install and upgrade everything in the Brewfile
+$ just brew-cleanup   # List installed packages that are missing from the Brewfile
+$ just macos          # Apply the macOS preferences from .macos
+```
 
 ## Protecting Secrets
 
 I'm using `.gitattributes` filters to mask out sensitive data (this is taken from
-[rafi/.config](https://github.com/rafi/.config)).
+[rafi/.config](https://github.com/rafi/.config)):
 
-After cloning this repository, you should setup the custom filters (the installer already does this
-automatically):
+- On staging, [`clean.sed`](./clean.sed) replaces secrets with `{{ PLACEHOLDER }}`s.
+- On checkout, `smudge.sed` puts the secrets back. **It's git-ignored, and never committed.**
 
-```bash
-git config --local filter.vault.clean "sed -f ~/.config/clean.sed"
-git config --local filter.vault.smudge "sed -f ~/.config/smudge.sed"
-```
-
-And create the `smudge.sed`, then fill it up. The installer already does this, but you can also
-convert the `clean.sed` file to a valid template:
-
-```bash
-sed 's/^.*\({{.*}}\).*$/s\/\1\/value\//' clean.sed > smudge.sed
-```
-
-Now, whenever you stage files, the `clean.sed` will prevent secrets being committed. And on
-checkout, the `smudge.sed` will inject your secrets into their proper placeholders. **The
-`smudge.sed` file is ignored from being committed.**
+`.setup.sh git` sets up the filters, and creates a `smudge.sed` template from `clean.sed` if it's
+missing. Fill in its values, then check out the filtered files again to apply them.
 
 ----------------------------------------------------------------------------------------------------
 

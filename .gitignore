@@ -12,10 +12,11 @@
 !/gdb
 !/ghostty
 !/git
-!/i2
+!/i3
 !/ideavim
 !/iterm
 !/kitty
+!/mise
 !/npm
 !/nvim
 !/rofi
@@ -26,12 +27,20 @@
 !/xorg
 !/zsh
 
+!/homebrew/
+/homebrew/*
+!/homebrew/Brewfile
+
 # Allow files
 !/.editorconfig
 !/.gitattributes
 !/.gitignore
 !/.gitmodules
+!/.macos
+!/.pre-commit-config.yaml
+!/.setup.sh
 !/clean.sed
+!/justfile
 !/LICENSE
 !/README.md
 
@@ -68,4 +77,3 @@ Session.vim
 
 # Work stuff
 /zsh/local.zsh
-/bin/claude

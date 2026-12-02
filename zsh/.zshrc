@@ -152,62 +152,11 @@ eval "$(zoxide init zsh)"
 # Version managers
 # Some more configz may be at ./.zshenv
 
-# pyenv {{{
+# mise {{{
 
-# Lazy load pyenv (eager `pyenv init -` costs ~70ms at every startup).
-# Put the shims on PATH eagerly (cheap, no fork) so `python` still resolves to
-# the pyenv version in a fresh shell; defer the slow init until pyenv is used.
-if command -v "pyenv" &> /dev/null; then
-  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.local/share/pyenv}"
-  [[ -d "$PYENV_ROOT/shims" ]] && path=("$PYENV_ROOT/shims" $path)
-
-  function pyenv() {
-    unset -f pyenv
-
-    eval "$(command pyenv init -)"
-    pyenv "$@"
-  }
-fi
-
-# }}}
-# fnm {{{
-
-eval "$(fnm env --fnm-dir "$FNM_DIR")"
-
-_fnm_autoload_hook() {
-  if [[ -f .nvmrc && -r .nvmrc ]]; then
-    echo "fnm: Found .nvmrc"
-    fnm use
-  fi
-}
-
-# add-zsh-hook chpwd _fnm_autoload_hook \
-#   && _fnm_autoload_hook
-
-# }}}
-# rbenv {{{
-
-# Lazy load rbenv
-if command -v "rbenv" &> /dev/null; then
-  function rbenv() {
-    unset rbenv
-
-    eval "$(command rbenv init -)"
-    rbenv $@
-  }
-fi
-
-# }}}
-# phpbrew {{{
-
-# Lazy load phpbrew
-if command -v "phpbrew" &> /dev/null; then
-  function phpbrew() {
-    unset phpbrew
-
-    source $PHPBREW_HOME/bashrc
-    phpbrew $@
-  }
+# See ../mise/config.toml
+if command -v "mise" &> /dev/null; then
+  eval "$(mise activate zsh)"
 fi
 
 # }}}

@@ -1,0 +1,95 @@
+# vim: set ft=ruby:
+
+# Install everything with `just brew` (or `brew bundle --file ~/.config/homebrew/Brewfile`).
+# List what's installed but missing from here with `brew bundle cleanup --file <this file>`.
+
+# Machine name, as set in System Settings > General > Sharing > Local hostname
+machine = `scutil --get LocalHostName 2> /dev/null`.strip
+
+# Taps
+# --------------------------------------------------------------------------------------------------
+
+tap "mongodb/brew"
+
+# Formulae
+# --------------------------------------------------------------------------------------------------
+
+# Setup
+brew "just"         # Task runner, see ../justfile
+brew "mise"         # Language runtimes, see ../mise/config.toml
+brew "pre-commit"   # Git hooks (gitleaks), see ../.pre-commit-config.yaml
+
+# Shell & editors
+brew "git"
+brew "zsh"
+brew "neovim"
+brew "tmux"
+brew "zoxide"
+brew "fzf"
+brew "fd"
+brew "ripgrep"
+brew "diff-so-fancy"
+brew "gnupg"
+brew "gh"
+brew "worktrunk"
+
+# Development
+brew "shellcheck"
+brew "ansible"
+brew "qmk/qmk/qmk"
+brew "mysql"
+brew "watchman"
+
+# Containers & cloud
+brew "docker"
+brew "docker-compose"
+brew "colima"
+brew "awscli"
+brew "helm"
+brew "k9s"
+
+# Utilities
+brew "coreutils"
+brew "wget"
+brew "httpie"
+brew "jq"
+brew "tree"
+brew "htop"
+brew "neofetch"
+brew "figlet"
+brew "ffmpeg"
+brew "imagemagick"
+brew "pandoc"
+
+# Applications
+# --------------------------------------------------------------------------------------------------
+
+cask "iterm2"
+cask "ghostty"
+cask "wireshark"
+cask "1password"
+cask "1password-cli"
+cask "google-chrome"
+cask "obsidian"
+cask "ticktick"
+cask "keepingyouawake"
+cask "scroll-reverser"
+cask "spotify"
+cask "vlc"
+cask "nikitabobko/tap/aerospace"
+cask "raycast"
+cask "zoom"
+cask "tailscale-app"
+
+if machine == "guanciale"
+  cask "slack"
+  cask "meetingbar"
+end
+
+# Fonts
+# --------------------------------------------------------------------------------------------------
+
+cask "font-iosevka"
+cask "font-iosevka-nerd-font"
+cask "font-m-plus-1-code"
+# pragmasevka :(
