@@ -37,9 +37,6 @@ alias x+="chmod +x"
 # Exit quick
 alias qq="exit"
 
-# 🤔
-alias mp3='youtube-dl --extract-audio --audio-format mp3 --no-playlist -o "~/Downloads/%(title)s-%(id)s.%(ext)s"'
-
 # Default to neovim
 if hash nvim 2>/dev/null; then
   alias vim="nvim"
@@ -102,10 +99,6 @@ if [[ -n $IS_MACOS ]]; then
   # Open stuff
   alias o="open"
   alias oo="open ."
-
-  # https://stackoverflow.com/questions/64951024/how-can-i-run-two-isolated-installations-of-homebrew/64951025#64951025
-  alias brow='arch --x86_64 /usr/local/Homebrew/bin/brew'
-  alias ib='PATH=/usr/local/bin:$PATH'
 
   # https://vineethbharadwaj.medium.com/m1-mac-switching-terminal-between-x86-64-and-arm64-e45f324184d9
   alias arm='env /usr/bin/arch -arm64 /bin/zsh'
