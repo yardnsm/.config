@@ -64,6 +64,7 @@ return {
   opts = {
     sources = {
       "filesystem",
+      -- "git_status",
       "document_symbols",
       "nx-console",
     },
@@ -83,6 +84,10 @@ return {
           source = "filesystem",
           display_name = " Files ",
         },
+        -- {
+        --   source = "git_status",
+        --   display_name = " Git ",
+        -- },
         {
           source = "document_symbols",
           display_name = " Symbols ",

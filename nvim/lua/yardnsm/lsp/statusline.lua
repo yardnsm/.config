@@ -14,6 +14,7 @@ local allowed_servers = {
   "vimls",
   "jsonls",
   "gopls",
+  "tsgo",
 }
 
 local get_registered_null_ls_providers = function(filetype)

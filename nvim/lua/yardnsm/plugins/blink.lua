@@ -7,6 +7,7 @@ end
 
 local blink_winhighlights = "Normal:Normal,FloatBorder:BlinkBorder,CursorLine:PmenuSel,Search:None"
 
+---@type LazySpec
 return {
   "saghen/blink.cmp",
   lazy = true,
@@ -26,8 +27,8 @@ return {
   end,
 
   -- use a release tag to download pre-built binaries
-  -- version = '1.*',
-  build = "cargo build --release",
+  version = '1.*',
+  -- build = "cargo build --release",
 
   opts_extend = {
     "sources.completion.enabled_providers",

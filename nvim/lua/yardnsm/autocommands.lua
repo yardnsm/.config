@@ -42,7 +42,10 @@ vim.api.nvim_create_autocmd({ "FocusLost", "WinLeave" }, {
 vim.api.nvim_create_autocmd({ "FocusGained", "WinEnter" }, {
   pattern = "*",
   group = augroup,
-  callback = function()
+  callback = function(ev)
+    if vim.bo.ft == "TelescopePrompt" or vim.bo.ft == "snacks_picker_input" then
+      return
+    end
     vim.o.cursorline = true
     vim.o.colorcolumn = "+0"
   end,

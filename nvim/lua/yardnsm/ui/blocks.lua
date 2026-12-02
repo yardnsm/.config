@@ -216,6 +216,53 @@ M.lsp = function()
   return "󰄭  " .. server_names .. " ⋅"
 end
 
+M.roslyn = function()
+  local clients = vim.lsp.get_clients({ name = "roslyn", bufnr = 0 })
+  if #clients == 0 then
+    return ""
+  end
+
+  local solution = vim.g.roslyn_nvim_selected_solution
+  if solution then
+    solution = vim.fn.fnamemodify(solution, ":t")
+  else
+    solution = "None"
+  end
+
+  return "󱥒  " .. solution .. " ⋅ "
+end
+
+M.sidekick = function()
+  local ok, status = pcall(require, "sidekick.status")
+  if not ok then
+    return ""
+  end
+
+  local parts = {}
+
+  -- Copilot status
+  local s = status.get()
+  if s then
+    local hl = s.kind == "Error" and "St_IndicatorError"
+      or s.busy and "St_IndicatorNeutral"
+      or "St_IndicatorSuccess"
+    table.insert(parts, "%#" .. hl .. "#   ")
+  end
+
+  -- CLI session status
+  local cli = status.cli()
+  if #cli > 0 then
+    local label = " " .. (#cli > 1 and #cli or "")
+    table.insert(parts, "%#St_IndicatorNeutral#  " .. label)
+  end
+
+  if #parts == 0 then
+    return ""
+  end
+
+  return table.concat(parts, " ")
+end
+
 M.vcs_branch = function()
   local branch = vim.fn.exists("g:gitsigns_head") ~= 0 and vim.g.gitsigns_head or ""
 

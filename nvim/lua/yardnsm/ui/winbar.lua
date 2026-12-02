@@ -53,6 +53,14 @@ Line.setup({
       end,
     },
 
+    -- Renderer for Sidekick
+    {
+      ft = { "sidekick_terminal" },
+      render = function()
+        return "%#Wb_Fill# "
+      end,
+    },
+
     -- Full winbar
     {
       enabled = should_render,

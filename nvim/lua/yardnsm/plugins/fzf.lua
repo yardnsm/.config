@@ -2,6 +2,7 @@ return {
   "ibhagwan/fzf-lua",
 
   dependencies = { "nvim-tree/nvim-web-devicons" },
+  enabled = false,
 
   cmd = "FzfLua",
 
@@ -11,5 +12,5 @@ return {
 
   keys = {
     -- TODO file, live greap, git status, C-p, grep string
-  }
+  },
 }

@@ -1,5 +1,7 @@
 local M = {}
 
+--TODO move these to commons.lua or settings.lua
+
 ---Consistent float borders
 ---@type "none" | "single" | "double" | "rounded"
 M.float_borders_style = "rounded"

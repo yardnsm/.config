@@ -8,7 +8,6 @@ return {
     opts = {
       registries = {
         "github:mason-org/mason-registry",
-        "github:Crashdummyy/mason-registry",
       },
       ui = {
         border = utils.float_borders_style,
@@ -41,6 +40,7 @@ return {
         "~/dev/nvim-base46",
         { path = "luvit-meta/library", words = { "vim%.uv" } },
         { path = "snacks.nvim", words = { "Snacks" } },
+        { path = "lazy.nvim", words = { "LazyVim" } },
       },
     },
   },

@@ -1,0 +1,40 @@
+return {
+  -- {
+  --   "nvim-neotest/neotest",
+  --   dependencies = {
+  --     "nvim-neotest/nvim-nio",
+  --     "nvim-lua/plenary.nvim",
+  --     "antoinemadec/FixCursorHold.nvim",
+  --     "nvim-treesitter/nvim-treesitter",
+  --   },
+  --
+  --   config = function()
+  --     require("neotest").setup({
+  --       discovery = {
+  --         enabled = true, -- Keep discovery enabled, but restrict the scope
+  --         concurrent_files = 1, -- Set to 1 if experiencing lag
+  --       },
+  --
+  --       adapters = {
+  --         -- require("neotest-vstest"),
+  --         require("neotest-dotnet"),
+  --       },
+  --     })
+  --   end,
+  -- },
+  --
+  -- {
+  --   "nsidorenco/neotest-vstest",
+  --   enabled = false,
+  --   dependencies = {
+  --     "nvim-neotest/neotest",
+  --   },
+  -- },
+  --
+  -- {
+  --   "Issafalcon/neotest-dotnet",
+  --   dependencies = {
+  --     "nvim-neotest/neotest",
+  --   },
+  -- },
+}

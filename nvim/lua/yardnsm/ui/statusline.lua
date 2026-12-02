@@ -24,7 +24,8 @@ local statusline_minimal_modes = {
   dapui_scopes = "DAP Scopes",
 
   snacks_picker_input = "Snacks Picker",
-  snacks_terminal = "Snacks Terminal"
+  snacks_terminal = "Snacks Terminal",
+  sidekick_terminal = "Sidekick Terminal"
 }
 
 local wrap_filename = function(filename)
@@ -44,6 +45,7 @@ base46_utils.attach_handler(function(c, hi)
   hi.St_Text = { fg = c.light_grey, bg = c.statusline_bg }
   hi.St_LSP = { fg = c.green, bg = c.statusline_bg }
   hi.St_Filetype = { fg = c.green, bg = c.statusline_bg }
+  hi.St_Roslyn = { fg = c.blue, bg = c.statusline_bg }
   hi.St_LineInfo = { fg = c.white, bg = c.one_bg }
   hi.St_LineInfoSecond = { fg = c.white, bg = c.one_bg3 }
 
@@ -106,6 +108,8 @@ Line.setup({
             "%#St_Text#" .. blocks.spell() .. "%#St_Text#",
             " ",
 
+            "%#St_Text#" .. blocks.sidekick() .. "%#St_Text# ",
+            "%#St_Roslyn#" .. blocks.roslyn() .. "%#St_Text#",
             "%#St_LSP#" .. blocks.lsp() .. "%#St_Text#",
             "%#St_Filetype# " .. blocks.filetype(state) .. "%#St_Text#  ",
 

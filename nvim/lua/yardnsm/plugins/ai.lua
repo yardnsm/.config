@@ -25,26 +25,12 @@ return {
   {
     "zbirenbaum/copilot.lua",
 
-    dependencies = {
-      -- for NES functionality
-      {
-        "copilotlsp-nvim/copilot-lsp",
-        init = function()
-          vim.g.copilot_nes_debounce = 500
-        end,
-      },
-    },
+    dependencies = {},
     cmd = "Copilot",
     event = "BufWinEnter",
     opts = {
-      nes = {
-        enabled = true,
-        keymap = {
-          accept = false,
-          accept_and_goto = "<leader>A",
-          dismiss = "<EC>",
-        },
-      },
+      -- NES is handled by sidekick.nvim
+      nes = { enabled = false },
     },
 
     confid = function(_, opts)
@@ -69,11 +55,20 @@ return {
     end,
   },
 
-  -- Configuring blink.cmp to work with Copilot
+  -- Configuring blink.cmp to work with Copilot and Sidekick NES
   {
     "saghen/blink.cmp",
     dependencies = { "fang2hou/blink-copilot" },
     opts = {
+      keymap = {
+        ["<Tab>"] = {
+          "snippet_forward",
+          function()
+            return require("sidekick").nes_jump_or_apply()
+          end,
+          "fallback",
+        },
+      },
       sources = {
         default = { "copilot" },
         providers = {
@@ -91,6 +86,7 @@ return {
   {
     "olimorris/codecompanion.nvim",
     opts = {},
+    enabled = false,
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
@@ -99,6 +95,7 @@ return {
 
   {
     "coder/claudecode.nvim",
+    enabled = false,
     dependencies = { "folke/snacks.nvim" },
 
     keys = {
@@ -137,5 +134,77 @@ return {
         end,
       })
     end,
+  },
+
+  {
+    "folke/sidekick.nvim",
+    event = "BufWinEnter",
+    opts = {},
+    keys = {
+      {
+        "<tab>",
+        function()
+          if not require("sidekick").nes_jump_or_apply() then
+            require("sidekick.nes").update()
+            return "<Tab>"
+          end
+        end,
+        expr = true,
+        mode = { "n" },
+        desc = "Goto/Apply Next Edit Suggestion",
+      },
+      {
+        "<leader>as",
+        function()
+          require("sidekick.cli").select()
+        end,
+        desc = "Sidekick Select CLI",
+      },
+      {
+        "<leader>ad",
+        function()
+          require("sidekick.cli").close()
+        end,
+        desc = "Sidekick Close Session",
+      },
+      {
+        "<leader>at",
+        function()
+          require("sidekick.cli").send({ msg = "{this}" })
+        end,
+        mode = { "x", "n" },
+        desc = "Send This",
+      },
+      {
+        "<leader>af",
+        function()
+          require("sidekick.cli").send({ msg = "{file}" })
+        end,
+        desc = "Send File",
+      },
+      {
+        "<leader>av",
+        function()
+          require("sidekick.cli").send({ send = "visual" })
+        end,
+        desc = "Sidekick Send Visual",
+        mode = { "x" },
+      },
+      {
+        "<leader>ap",
+        function()
+          require("sidekick.cli").prompt()
+        end,
+        desc = "Sidekick Select Prompt",
+        mode = { "n", "x" },
+      },
+      {
+        "<leader>ac",
+        function()
+          require("sidekick.cli").toggle({ name = "claude" })
+        end,
+        desc = "Toggle Claude",
+      },
+    },
   },
 }

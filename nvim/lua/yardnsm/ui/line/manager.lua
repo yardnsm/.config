@@ -52,7 +52,7 @@ LineManager.setup = function()
     pattern = "*",
     group = line_manager_au,
     callback = function()
-      vim.cmd("redrawstatus!")
+      -- vim.cmd("redrawstatus!")
     end,
   })
 end
