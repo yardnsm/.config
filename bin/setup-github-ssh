@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+
+# Set up an SSH key for a GitHub account: generate the key, add it to the agent (and the macOS
+# keychain), add a Host entry to ~/.ssh/config, copy the public key and open GitHub's settings page
+# to add it, then wait until the connection works. Every step is skipped if it's already done.
+#
+#   setup-github-ssh                                # ~/.ssh/github, for github.com
+#   setup-github-ssh github_personal github.com-me  # Another account, used as git@github.com-me:user/repo
+# --------------------------------------------------------------------------------------------------
+
+set -o pipefail
+
+declare -r KEY_NAME="${1:-github}"
+declare -r HOST="${2:-github.com}"
+declare -r KEY_PATH="$HOME/.ssh/$KEY_NAME"
+declare -r SSH_CONFIG="$HOME/.ssh/config"
+
+info() {
+  printf "\\n\\e[36m     %b\\e[0m\\n\\n" "$1"
+}
+
+success() {
+  printf "\\e[0;32m     ●\\e[0m  %b\\n" "$1"
+}
+
+error() {
+  printf "\\e[0;31m     ✘\\e[0m  %b\\n" "$1"
+}
+
+# `ssh -T` exits with 1 when GitHub authenticates us (it doesn't provide a shell), and 255 when it
+# doesn't. New host keys are accepted, but a changed one still fails.
+is_connection_valid() {
+  ssh -T "git@$HOST" -o StrictHostKeyChecking=accept-new -o BatchMode=yes &> /dev/null
+  [[ $? -eq 1 ]]
+}
+
+generate_key() {
+  local email
+
+  if [[ -f "$KEY_PATH" ]]; then
+    success "SSH key exists ($KEY_PATH)"
+    return 0
+  fi
+
+  read -r -p "     Email for the key [$(git config user.email)]: " email
+  email="${email:-$(git config user.email)}"
+
+  mkdir -p "$HOME/.ssh" \
+    && chmod 700 "$HOME/.ssh" \
+    && ssh-keygen -t ed25519 -C "$email" -f "$KEY_PATH"
+}
+
+add_to_agent() {
+  ssh-add --apple-use-keychain "$KEY_PATH" &> /dev/null
+}
+
+add_host_config() {
+  if [[ -f "$SSH_CONFIG" ]] && grep -qE "^Host +$HOST\$" "$SSH_CONFIG"; then
+    success "$SSH_CONFIG has an entry for $HOST"
+    return 0
+  fi
+
+  local separator=""
+  [[ -s "$SSH_CONFIG" ]] && separator="\\n"
+
+  {
+    printf "%b" "$separator"
+    printf "Host %s\\n" "$HOST"
+    printf "  HostName github.com\\n"
+    printf "  User git\\n"
+    printf "  AddKeysToAgent yes\\n"
+    printf "  UseKeychain yes\\n"
+    printf "  IdentityFile ~/.ssh/%s\\n" "$KEY_NAME"
+  } >> "$SSH_CONFIG" \
+    && chmod 600 "$SSH_CONFIG" \
+    && success "Add an entry for $HOST to $SSH_CONFIG"
+}
+
+wait_for_connection() {
+  printf "     Waiting for the key to be added on GitHub (ctrl-c to stop)"
+
+  until is_connection_valid; do
+    printf "."
+    sleep 3
+  done
+
+  printf "\\n"
+}
+
+main() {
+  info "SSH key for GitHub ($KEY_NAME, $HOST)"
+
+  if is_connection_valid; then
+    success "Connection to $HOST is valid"
+    return 0
+  fi
+
+  generate_key \
+    || { error "Generate SSH key"; return 1; }
+
+  if add_to_agent; then
+    success "Add the key to the agent and keychain"
+  else
+    error "Add the key to the agent and keychain"
+  fi
+
+  add_host_config \
+    || { error "Add an entry for $HOST to $SSH_CONFIG"; return 1; }
+
+  pbcopy < "$KEY_PATH.pub" \
+    && success "Copy the public key to the clipboard"
+
+  open "https://github.com/settings/ssh/new" \
+    && success "Open GitHub's settings page; paste the key there"
+
+  wait_for_connection
+  success "Connection to $HOST is valid"
+}
+
+main "$@"

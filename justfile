@@ -17,6 +17,10 @@ brew:
 brew-cleanup *flags:
   brew bundle cleanup --file homebrew/Brewfile {{flags}}
 
+# Set up an SSH key for GitHub (`just setup-github-ssh github_personal github.com-me` for another account)
+setup-github-ssh *args:
+  bin/setup-github-ssh {{args}}
+
 # Apply the macOS preferences
 macos:
   ./.macos
