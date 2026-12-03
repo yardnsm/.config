@@ -82,6 +82,29 @@ commands::execute() {
 }
 
 # }}}
+# Sudo {{{
+
+# Ask for the password once, then keep the sudo timestamp fresh until the script exits, so steps
+# that need sudo halfway through (the Homebrew installer, casks) don't stop to ask again or fail
+sudo::keep_alive() {
+  output::info "Sudo"
+
+  sudo -v
+  output::result $? "Permission to destroy this machine was granted" \
+    || return 1
+
+  while true; do
+    sudo -n true
+    sleep 60
+    kill -0 "$$" || exit
+  done &> /dev/null &
+  SUDO_KEEP_ALIVE_PID=$!
+
+  # Stop the loop when the script exits (it would notice by itself, but only after a minute)
+  trap 'kill "$SUDO_KEEP_ALIVE_PID" &> /dev/null' EXIT
+}
+
+# }}}
 
 # Step: xcode {{{
 
@@ -257,6 +280,9 @@ main() {
       exit 1
     fi
   done
+
+  sudo::keep_alive \
+    || exit 1
 
   for step in "$@"; do
     "step::$step" \
