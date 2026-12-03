@@ -15,30 +15,32 @@ M.setup = function()
 end
 
 M.setup_buffer = function(bufnr)
-  local opts = { noremap = true, silent = true }
+  local map = function(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, silent = true, desc = desc })
+  end
 
   -- Jumps
-  vim.keymap.set("n", "gd", function() Snacks.picker.lsp_definitions() end, { buffer = bufnr, desc = "LSP Definitions" })
-  vim.keymap.set("n", "gy", function() Snacks.picker.lsp_type_definitions() end, { buffer = bufnr, desc = "LSP Type Definitions" })
-  vim.keymap.set("n", "gi", function() Snacks.picker.lsp_implementations() end, { buffer = bufnr, desc = "LSP Implementations" })
-  vim.keymap.set("n", "gr", function() Snacks.picker.lsp_references() end, { buffer = bufnr, desc = "LSP References" })
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "gD", "<cmd>lua vim.lsp.buf.declaration()<CR>", opts)
+  map("n", "gd", function() Snacks.picker.lsp_definitions() end, "LSP Definitions")
+  map("n", "gy", function() Snacks.picker.lsp_type_definitions() end, "LSP Type Definitions")
+  map("n", "gi", function() Snacks.picker.lsp_implementations() end, "LSP Implementations")
+  map("n", "gr", function() Snacks.picker.lsp_references() end, "LSP References")
+  map("n", "gD", vim.lsp.buf.declaration, "LSP Declaration")
 
-  -- Docs
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "K", "<cmd>lua vim.lsp.buf.hover({ border = 'rounded' })<CR>", opts)
-  vim.api.nvim_buf_set_keymap(bufnr, "i", "<C-k>", "<cmd>lua vim.lsp.buf.signature_help({ border = 'rounded' })<CR>", opts)
+  -- Docs (the border comes from 'winborder', see ../options.lua)
+  map("n", "K", vim.lsp.buf.hover, "Hover")
+  map("i", "<C-k>", vim.lsp.buf.signature_help, "Signature Help")
 
   -- Actions
   -- <leader>l for [l]anguage
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>lr", "<cmd>lua vim.lsp.buf.rename()<CR>", opts)
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>lf", "<cmd>Format<CR>", opts)
-  vim.keymap.set("n", "<leader>la", function() vim.lsp.buf.code_action() end, { buffer = bufnr, desc = "Code Action" })
+  map("n", "<leader>lr", vim.lsp.buf.rename, "Rename")
+  map("n", "<leader>lf", "<cmd>Format<CR>", "Format")
+  map("n", "<leader>la", vim.lsp.buf.code_action, "Code Action")
 
   -- Diagnostics
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "[g", "<cmd>lua vim.diagnostic.goto_prev({ float = true })<CR>", opts)
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "]g", "<cmd>lua vim.diagnostic.goto_next({ float = true })<CR>", opts)
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "gl", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
-  vim.api.nvim_buf_set_keymap(bufnr, "n", "<leader>lg", "<cmd>lua vim.diagnostic.setloclist()<CR>", opts)
+  map("n", "[g", function() vim.diagnostic.jump({ count = -1, float = true }) end, "Previous Diagnostic")
+  map("n", "]g", function() vim.diagnostic.jump({ count = 1, float = true }) end, "Next Diagnostic")
+  map("n", "gl", vim.diagnostic.open_float, "Line Diagnostics")
+  map("n", "<leader>lg", vim.diagnostic.setloclist, "Diagnostics to Location List")
 end
 
 return M

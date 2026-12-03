@@ -19,12 +19,6 @@ return {
 
   { "norcalli/nvim-colorizer.lua" },
 
-  -- Highlights matching tags
-  {
-    "Valloric/MatchTagAlways",
-    ft = { "html", "xhtml", "xml", "javascript.jsx", "typescript.jsx", "javascriptreact", "typescriptreact" },
-  },
-
   -- Nice buffer switching UI
   {
     "ghillb/cybu.nvim",

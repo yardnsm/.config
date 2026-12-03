@@ -41,6 +41,10 @@ opt.fillchars = { eob = " ", vert = "│", diff = "╱" } -- ┃
 -- Global status line
 opt.laststatus = 3
 
+-- Default border for floating windows (e.g. LSP hover). Plugins that set their own border use
+-- `float_borders_style` from ./utils.lua, which reads this
+opt.winborder = "rounded"
+
 -- Colors and Syntax
 
 opt.background = "dark"               -- assume a dark background (instead of asking the terminal)

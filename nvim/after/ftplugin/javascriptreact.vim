@@ -1,4 +1,4 @@
-" Specific configurations for `javascript.jsx` filetype
+" Specific configurations for `javascriptreact` filetype
 
 " Indent settings
 

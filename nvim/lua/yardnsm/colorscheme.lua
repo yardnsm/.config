@@ -7,7 +7,7 @@ M.default_theme = "base46-catppuccin"
 
 ---@type base46.Handler
 local setup_highlights = function(c, hi)
-  -- This is for the vim.highlight.on_yank in ./autocommands.lua
+  -- This is for the vim.hl.on_yank in ./autocommands.lua
   hi.Yanked = { fg = "NONE", bg = c.one_bg3 }
 
   -- This for transparent background

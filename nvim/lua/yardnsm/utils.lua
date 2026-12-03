@@ -1,10 +1,19 @@
 local M = {}
 
---TODO move these to commons.lua or settings.lua
+---@type string | string[]
+M.float_borders_style = (function()
+  local border = vim.o.winborder
 
----Consistent float borders
----@type "none" | "single" | "double" | "rounded"
-M.float_borders_style = "rounded"
+  if border == "" then
+    return "none"
+  end
+
+  if border:find(",") then
+    return vim.split(border, ",", { plain = true })
+  end
+
+  return border
+end)()
 
 -- This is like the LazyFile event in LazyVim
 M.LazyFile = { "BufReadPost", "BufWritePost", "BufNewFile" }

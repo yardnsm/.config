@@ -16,6 +16,10 @@ map("n", "$", "g$")
 map("n", "<C-e>", "3<C-e>")
 map("n", "<C-y>", "3<C-y>")
 
+-- Use `t` for tabs, as I'm not using tags (...yet); this overrides the built-in tag mappings
+map("n", "]t", "<cmd>tabnext<CR>", { desc = "Next tab" })
+map("n", "[t", "<cmd>tabprevious<CR>", { desc = "Previous tab" })
+
 -- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
 map({ "n", "x", "o" }, "n", "'Nn'[v:searchforward]", { expr = true })
 map({ "n", "x", "o" }, "N", "'nN'[v:searchforward]", { expr = true })
