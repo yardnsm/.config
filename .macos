@@ -14,6 +14,18 @@ fi
 # Close System Settings, so it won't override the changes below
 osascript -e 'tell application "System Settings" to quit' &> /dev/null
 
+# Some preferences (Safari, Accessibility) are privacy-protected, and writing them needs Full Disk
+# Access for the terminal running this script. Without it they are skipped rather than erroring.
+# Grant it in System Settings > Privacy & Security > Full Disk Access, then re-run.
+has_full_disk_access() {
+  ls "$HOME/Library/Containers/com.apple.Safari" &> /dev/null
+}
+
+skipped_protected=false
+if ! has_full_disk_access; then
+  skipped_protected=true
+fi
+
 # General UI/UX {{{
 
 # Avoid creating '.DS_Store' files on network volumes
@@ -89,8 +101,10 @@ defaults write NSGlobalDomain AppleEnableSwipeNavigateWithScrolls -bool false
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -bool false
 
 # Use scroll gesture with the Ctrl (^) modifier key to zoom
-defaults write com.apple.universalaccess closeViewScrollWheelToggle -bool true
-defaults write com.apple.universalaccess HIDScrollZoomModifierMask -int 262144
+if [[ "$skipped_protected" == false ]]; then
+  defaults write com.apple.universalaccess closeViewScrollWheelToggle -bool true
+  defaults write com.apple.universalaccess HIDScrollZoomModifierMask -int 262144
+fi
 defaults write com.apple.AppleMultitouchTrackpad HIDScrollZoomModifierMask -int 262144
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad HIDScrollZoomModifierMask -int 262144
 
@@ -170,6 +184,8 @@ defaults write com.apple.dock expose-group-apps -bool true
 # }}}
 # Safari {{{
 
+if [[ "$skipped_protected" == false ]]; then
+
 # Disable opening 'safe' files automatically
 defaults write com.apple.Safari AutoOpenSafeDownloads -bool false
 
@@ -193,6 +209,8 @@ defaults write com.apple.Safari ShowFullURLInSmartSearchField -bool true
 # Don’t send search queries to Apple
 defaults write com.apple.Safari SuppressSearchSuggestions -bool true
 defaults write com.apple.Safari UniversalSearchEnabled -bool false
+
+fi
 
 # Add a context menu item for showing the 'Web Inspector' in web views
 defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
@@ -274,5 +292,10 @@ for app in Dock Finder SystemUIServer; do
 done
 
 echo "Done. Some of these changes require a logout/restart to take effect."
+
+if [[ "$skipped_protected" == true ]]; then
+  echo "Skipped Safari and Accessibility preferences: this terminal has no Full Disk Access." >&2
+  echo "Grant it in System Settings > Privacy & Security > Full Disk Access, then re-run." >&2
+fi
 
 # vim: set foldmethod=marker foldlevel=0:
