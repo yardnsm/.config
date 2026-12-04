@@ -30,12 +30,14 @@ M.disable_formatting_on_servers = {
   "vtsls",
   "lua_ls",
   "tsgo",
+  "tsc",
 }
 
 M.disable_semantic_tokens_on_servers = {
   "vtsls",
   "tsserver",
   "tsgo",
+  "tsc",
   "roslyn"
 }
 

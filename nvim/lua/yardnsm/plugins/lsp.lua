@@ -71,6 +71,7 @@ return {
       -- Setup manually installed LSPs here, for example:
       -- vim.lsp.enable("gopls")
       -- vim.lsp.enable("nxls")
+      vim.lsp.enable("tsc")
     end,
   },
 
