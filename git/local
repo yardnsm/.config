@@ -1,5 +1,5 @@
 [user]
-  name = {{ GIT_PERSONAL_NAME }}
-  email = {{ GIT_PERSONAL_EMAIL }}
+  name = {{ GIT_PRIMARY_NAME }}
+  email = {{ GIT_PRIMARY_EMAIL }}
 [github]
-  user = {{ GIT_PERSONAL_USER }}
+  user = {{ GIT_PRIMARY_USER }}

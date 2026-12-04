@@ -27,11 +27,22 @@ error() {
   printf "\\e[0;31m     ✘\\e[0m  %b\\n" "$1"
 }
 
-# `ssh -T` exits with 1 when GitHub authenticates us (it doesn't provide a shell), and 255 when it
-# doesn't. New host keys are accepted, but a changed one still fails.
+# Prints the GitHub account that $KEY_PATH authenticates as, and fails if it doesn't. Only that key
+# is offered (IdentitiesOnly): otherwise ssh falls back to other keys in the agent, and GitHub would
+# happily authenticate as whichever account one of them belongs to. New host keys are accepted, but
+# a changed one still fails.
+github_account() {
+  local output
+
+  output=$(ssh -T "git@$HOST" -i "$KEY_PATH" \
+    -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o BatchMode=yes 2>&1)
+
+  [[ "$output" =~ ^Hi\ ([^!]+)!\ You\'ve\ successfully\ authenticated ]] \
+    && echo "${BASH_REMATCH[1]}"
+}
+
 is_connection_valid() {
-  ssh -T "git@$HOST" -o StrictHostKeyChecking=accept-new -o BatchMode=yes &> /dev/null
-  [[ $? -eq 1 ]]
+  github_account > /dev/null
 }
 
 generate_key() {
@@ -71,6 +82,7 @@ add_host_config() {
     printf "  AddKeysToAgent yes\\n"
     printf "  UseKeychain yes\\n"
     printf "  IdentityFile ~/.ssh/%s\\n" "$KEY_NAME"
+    printf "  IdentitiesOnly yes\\n"
   } >> "$SSH_CONFIG" \
     && chmod 600 "$SSH_CONFIG" \
     && success "Add an entry for $HOST to $SSH_CONFIG"
@@ -91,7 +103,7 @@ main() {
   info "SSH key for GitHub ($KEY_NAME, $HOST)"
 
   if is_connection_valid; then
-    success "Connection to $HOST is valid"
+    success "Connection to $HOST is valid (as $(github_account))"
     return 0
   fi
 
@@ -114,7 +126,7 @@ main() {
     && success "Open GitHub's settings page; paste the key there"
 
   wait_for_connection
-  success "Connection to $HOST is valid"
+  success "Connection to $HOST is valid (as $(github_account))"
 }
 
 main "$@"

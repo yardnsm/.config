@@ -24,3 +24,13 @@ setup-github-ssh *args:
 # Apply the macOS preferences
 macos:
   ./.macos
+
+# Re-apply smudge.sed to the files with secrets (see .gitattributes)
+smudge:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  files=$(git ls-files | git check-attr --stdin filter | sed -n 's/: filter: vault$//p')
+  git diff --quiet -- $files || { echo "Uncommitted changes in the secret files; aborting" >&2; exit 1; }
+  rm $files
+  git checkout -- $files
+  echo "Smudged:" $files

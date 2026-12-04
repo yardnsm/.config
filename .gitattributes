@@ -1,2 +1,3 @@
 zsh/.zshenv filter=vault
 git/local filter=vault
+bin/setup-git-personal filter=vault

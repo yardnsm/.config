@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+
+# Use my personal git identity in the current repo (the global one may be a work identity), and
+# point a GitHub origin at the personal SSH host (github.com-<user>, set up by setup-github-ssh).
+# Asks before each change. Run inside a repo: setup-git-personal
+
+set -euo pipefail
+
+readonly NAME="{{ GIT_PERSONAL_NAME }}"
+readonly EMAIL="{{ GIT_PERSONAL_EMAIL }}"
+readonly GITHUB_USER="{{ GIT_PERSONAL_GITHUB_USER }}"
+readonly SSH_HOST="github.com-$GITHUB_USER"
+
+confirm() {
+  local reply
+  read -r -p "$1 [y/N] " reply || true
+  [[ "$reply" =~ ^[Yy]$ ]]
+}
+
+git rev-parse --git-dir > /dev/null
+
+# Identity
+echo "Personal identity for $(git rev-parse --show-toplevel):"
+echo "  user.name   = $NAME"
+echo "  user.email  = $EMAIL"
+echo "  github.user = $GITHUB_USER"
+
+if confirm "Set it in the local git config?"; then
+  git config --local user.name "$NAME"
+  git config --local user.email "$EMAIL"
+  git config --local github.user "$GITHUB_USER"
+  echo "Identity set"
+else
+  echo "Identity left as is"
+fi
+
+# Origin
+origin=$(git remote get-url origin 2> /dev/null || true)
+
+if [[ -z "$origin" ]]; then
+  echo "No origin remote; nothing to update"
+  exit 0
+fi
+
+if [[ "$origin" == "git@$SSH_HOST:"* ]]; then
+  echo "origin already uses $SSH_HOST"
+  exit 0
+fi
+
+if [[ ! "$origin" =~ ^(git@github\.com:|ssh://git@github\.com/|https://github\.com/)(.+)$ ]]; then
+  echo "origin isn't on github.com; left as is ($origin)"
+  exit 0
+fi
+
+new_origin="git@$SSH_HOST:${BASH_REMATCH[2]}"
+
+if ! grep -qE "^Host +$SSH_HOST\$" "$HOME/.ssh/config" 2> /dev/null; then
+  echo "No '$SSH_HOST' entry in ~/.ssh/config; origin left as is. Set it up with:" >&2
+  echo "  setup-github-ssh github_personal $SSH_HOST" >&2
+  exit 1
+fi
+
+echo "origin: $origin -> $new_origin"
+
+if confirm "Update origin?"; then
+  git remote set-url origin "$new_origin"
+  echo "origin updated"
+else
+  echo "origin left as is"
+fi
